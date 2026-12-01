@@ -12,9 +12,9 @@ import {
   Link,
 } from '@mui/material'
 
-const API_URL = import.meta.env.API_URL || 'http://127.0.0.1:8000'
+const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'
 
-const RegisterForm = () => {
+const RegisterForm = ({ onLoginSuccess }) => {
   const navigate = useNavigate()
 
   const [name, setName] = useState('')
@@ -42,8 +42,7 @@ const RegisterForm = () => {
 
     setLoading(true)
     try {
-      // Ajusta '/register' si tu ruta en FastAPI se llama distinto (ej. '/users')
-      const response = await fetch(`${API_URL}/register`, {
+      const response = await fetch(`${API_URL}/api/register`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -55,17 +54,33 @@ const RegisterForm = () => {
         }),
       })
 
-      const data = await response.json()
+      let data = {}
+      try {
+        data = await response.json()
+      } catch {
+        data = {}
+      }
 
       if (!response.ok) {
         setErrorMsg(data.detail || 'No se pudo completar el registro.')
         return
       }
 
-      setSuccessMsg('Cuenta creada con éxito. Redirigiendo a iniciar sesión...')
+      if (data.access_token) {
+        localStorage.setItem('token', data.access_token)
+      }
+      if (data.user) {
+        localStorage.setItem('user', JSON.stringify(data.user))
+      }
+
+      if (onLoginSuccess) {
+        onLoginSuccess(data)
+      }
+
+      setSuccessMsg('Cuenta creada con éxito. Entrando a tu espacio...')
       setTimeout(() => {
-        navigate('/login')
-      }, 1200)
+        navigate('/usuario')
+      }, 800)
     } catch (error) {
       console.error('Error al registrarse:', error)
       setErrorMsg('No se pudo conectar con el servidor. Verifica la API o tu conexión.')
