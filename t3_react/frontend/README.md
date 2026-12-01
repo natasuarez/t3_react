@@ -1,16 +1,115 @@
-# React + Vite
+# TaskFlow
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Aplicación web para gestionar tareas de manera sencilla y organizada. Permite crear una cuenta, iniciar sesión y acceder a un espacio de trabajo personal.
 
-Currently, two official plugins are available:
+## 🚀 Enlaces del proyecto
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Frontend (Vercel):** https://t3-react-eta.vercel.app
+- **Backend (Render):** https://t3-react.onrender.com
+- **Base de datos (Neon PostgreSQL):** https://neon.tech/
 
-## React Compiler
+## 🛠️ Tecnologías utilizadas
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### Frontend
+- React
+- Vite
+- Material UI
+- React Router
 
-## Expanding the Oxlint configuration
+### Backend
+- Node.js
+- Express
+- PostgreSQL
+- bcrypt
+- CORS
+- dotenv
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+### Base de datos
+- Neon PostgreSQL
+
+## 📁 Estructura del proyecto
+
+```text
+t3_react/
+│
+├── backend/
+│   ├── db/
+│   │   └── .env
+│   ├── src/
+│   │   └── server.js
+│   ├── package.json
+│   └── package-lock.json
+│
+└── frontend/
+    ├── src/
+    ├── public/
+    ├── package.json
+    └── vite.config.js
+```
+
+## ⚙️ Instalación y ejecución
+
+### 1. Clonar el repositorio
+
+```bash
+git clone URL_DEL_REPOSITORIO
+cd t3_react
+```
+
+### 2. Configurar el backend
+
+```bash
+cd backend
+npm install
+```
+
+Crear el archivo de variables de entorno que utiliza el backend y configurar:
+
+```env
+DATABASE_URL=TU_CADENA_DE_CONEXION_NEON
+PORT=8000
+```
+
+Iniciar el servidor:
+
+```bash
+node src/server.js
+```
+
+### 3. Configurar el frontend
+
+En otra terminal:
+
+```bash
+cd frontend
+npm install
+```
+
+Crear el archivo `.env` dentro de `frontend`:
+
+```env
+VITE_API_URL=http://127.0.0.1:8000
+```
+
+Iniciar React:
+
+```bash
+npm run dev
+```
+
+## ☁️ Despliegue
+
+- El frontend está desplegado en Vercel.
+- El backend está desplegado en Render.
+- La base de datos PostgreSQL está alojada en Neon.
+
+## 🔐 Seguridad
+
+- Las credenciales de la base de datos se almacenan en variables de entorno.
+- El archivo `.env` no debe subirse al repositorio.
+- Las contraseñas de los usuarios deben almacenarse cifradas mediante hashing.
+- Las variables privadas deben configurarse directamente en Render y no en el código fuente.
+
+## 👩‍💻 Proyecto
+
+**TaskFlow** — Aplicación web para la gestión y organización de tareas.
