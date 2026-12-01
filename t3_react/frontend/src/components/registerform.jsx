@@ -12,7 +12,7 @@ import {
   Link,
 } from '@mui/material'
 
-const API_URL = 'http://127.0.0.1:8000'
+const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'
 
 const RegisterForm = () => {
   const navigate = useNavigate()
@@ -43,7 +43,7 @@ const RegisterForm = () => {
     setLoading(true)
     try {
       // Ajusta '/register' si tu ruta en FastAPI se llama distinto (ej. '/users')
-      const response = await fetch(`${API_URL}/api/register`, {
+      const response = await fetch(`${API_URL}/register`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
