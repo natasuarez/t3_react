@@ -11,9 +11,12 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 // Cargar variables de entorno
-const envPath = path.resolve(__dirname, "..", "..", "db", ".env");
+const envPath = path.resolve(__dirname, "..", "db", ".env");
 dotenv.config({ path: envPath });
 
+console.log("Archivo .env:", envPath);
+console.log("DATABASE_URL cargada:", !!process.env.DATABASE_URL);
+console.log("PGHOST cargado:", !!process.env.PGHOST);
 // Configuración de Express
 const app = express();
 const PORT = process.env.PORT || 8000;

@@ -1,5 +1,5 @@
-import { useState } from 'react'
 
+import { useState } from 'react'
 import {
   Routes,
   Route,
@@ -23,35 +23,43 @@ import {
 import LogoutIcon from '@mui/icons-material/Logout'
 
 const App = () => {
+  const [currentUser, setCurrentUser] = useState(() => {
+    const savedUser = localStorage.getItem('user')
+    return savedUser ? JSON.parse(savedUser) : null
+  })
 
-  const [role, setRole] = useState(null)
-  const [currentUser, setCurrentUser] = useState(null)
+  const [role, setRole] = useState(() => {
+    const savedUser = localStorage.getItem('user')
+    return savedUser ? JSON.parse(savedUser).role : null
+  })
 
   const navigate = useNavigate()
 
-  const handleLogin = (userOrRole) => {
-    if (typeof userOrRole === 'string') {
-      setRole(userOrRole)
-    } else {
-      setCurrentUser(userOrRole || null)
-      setRole(userOrRole?.role || null)
-    }
+  const handleLogin = (data) => {
+    const user = data?.user || data
+
+    if (!user) return
+
+    setCurrentUser(user)
+    setRole(user.role || null)
+    localStorage.setItem('user', JSON.stringify(user))
+
+    navigate(user.role === 'administrador' ? '/admin' : '/usuario')
   }
 
   const handleLogout = () => {
     setRole(null)
     setCurrentUser(null)
+    localStorage.removeItem('user')
+    localStorage.removeItem('token')
     navigate('/')
   }
 
   return (
-
     <>
-
       <Navbar />
 
-      {role && (
-
+      {currentUser && (
         <Box
           sx={{
             display: 'flex',
@@ -59,7 +67,6 @@ const App = () => {
             p: 2
           }}
         >
-
           <Button
             variant="outlined"
             color="error"
@@ -68,23 +75,24 @@ const App = () => {
           >
             Cerrar sesión
           </Button>
-
         </Box>
-
       )}
 
       <Routes>
-
         <Route path="/" element={<Landing />} />
 
         <Route
           path="/login"
-          element={<LoginForm onLogin={handleLogin} />}
+          element={
+            <LoginForm onLoginSuccess={handleLogin} />
+          }
         />
 
         <Route
           path="/register"
-          element={<RegisterForm />}
+          element={
+            <RegisterForm onLoginSuccess={handleLogin} />
+          }
         />
 
         <Route
@@ -92,7 +100,7 @@ const App = () => {
           element={
             role === 'administrador'
               ? <AdminDashboard />
-              : <Navigate to="/login" />
+              : <Navigate to="/login" replace />
           }
         />
 
@@ -101,21 +109,17 @@ const App = () => {
           element={
             role === 'usuario'
               ? <UserDashboard user={currentUser} />
-              : <Navigate to="/login" />
+              : <Navigate to="/login" replace />
           }
         />
 
         <Route
           path="*"
-          element={<Navigate to="/" />}
+          element={<Navigate to="/" replace />}
         />
-
       </Routes>
-
     </>
-
   )
-
 }
 
 export default App

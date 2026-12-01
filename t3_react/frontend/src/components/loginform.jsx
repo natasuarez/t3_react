@@ -1,3 +1,4 @@
+
 import { useState } from 'react'
 import { useNavigate, Link as RouterLink } from 'react-router-dom'
 import {
@@ -26,7 +27,6 @@ const LoginForm = ({ onLoginSuccess }) => {
   const [loading, setLoading] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
 
-  // Estado para recuperación de contraseña
   const [openForgot, setOpenForgot] = useState(false)
   const [recoveryEmail, setRecoveryEmail] = useState('')
   const [recoverySent, setRecoverySent] = useState(false)
@@ -41,6 +41,7 @@ const LoginForm = ({ onLoginSuccess }) => {
     }
 
     setLoading(true)
+
     try {
       const response = await fetch(`${API_URL}/api/login`, {
         method: 'POST',
@@ -54,6 +55,7 @@ const LoginForm = ({ onLoginSuccess }) => {
       })
 
       let data = {}
+
       try {
         data = await response.json()
       } catch {
@@ -61,22 +63,27 @@ const LoginForm = ({ onLoginSuccess }) => {
       }
 
       if (!response.ok) {
-        setErrorMsg(data.detail || 'Correo o contraseña incorrectos.')
+        setErrorMsg(data.detail || data.message || 'Correo o contraseña incorrectos.')
         return
       }
+
+      if (!data.user) {
+        setErrorMsg('El servidor no devolvió los datos del usuario.')
+        return
+      }
+
+      localStorage.setItem('user', JSON.stringify(data.user))
 
       if (data.access_token) {
         localStorage.setItem('token', data.access_token)
       }
-      if (data.user) {
-        localStorage.setItem('user', JSON.stringify(data.user))
-      }
 
       if (onLoginSuccess) {
         onLoginSuccess(data)
+      } else {
+        navigate(data.user.role === 'administrador' ? '/admin' : '/usuario')
       }
 
-      navigate('/usuario')
     } catch (error) {
       console.error('Error al iniciar sesión:', error)
       setErrorMsg('No se pudo conectar con el servidor. Verifica la API o tu conexión.')
@@ -87,7 +94,9 @@ const LoginForm = ({ onLoginSuccess }) => {
 
   const handleForgotSubmit = (e) => {
     e.preventDefault()
+
     if (!recoveryEmail.trim()) return
+
     setRecoverySent(true)
   }
 
@@ -123,6 +132,7 @@ const LoginForm = ({ onLoginSuccess }) => {
           <Typography variant="h5" fontWeight={700} color="text.primary" gutterBottom>
             Iniciar sesión
           </Typography>
+
           <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
             Accede a tu espacio de trabajo en TaskFlow.
           </Typography>
@@ -196,6 +206,7 @@ const LoginForm = ({ onLoginSuccess }) => {
             <Typography variant="body2" color="text.secondary">
               ¿No tienes cuenta?
             </Typography>
+
             <Button
               component={RouterLink}
               to="/register"
@@ -218,18 +229,23 @@ const LoginForm = ({ onLoginSuccess }) => {
       </Card>
 
       <Dialog open={openForgot} onClose={handleCloseForgot} fullWidth maxWidth="xs">
-        <DialogTitle sx={{ fontWeight: 700 }}>Recuperar contraseña</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 700 }}>
+          Recuperar contraseña
+        </DialogTitle>
+
         <Box component="form" onSubmit={handleForgotSubmit}>
           <DialogContent>
             {recoverySent ? (
               <Alert severity="success" sx={{ borderRadius: 2 }}>
-                Si el correo <strong>{recoveryEmail}</strong> está registrado, recibirás instrucciones para restablecer tu contraseña.
+                Si el correo <strong>{recoveryEmail}</strong> está registrado,
+                recibirás instrucciones para restablecer tu contraseña.
               </Alert>
             ) : (
               <>
                 <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
                   Escribe el correo asociado a tu cuenta para solicitar el restablecimiento.
                 </Typography>
+
                 <TextField
                   fullWidth
                   type="email"
@@ -241,10 +257,12 @@ const LoginForm = ({ onLoginSuccess }) => {
               </>
             )}
           </DialogContent>
+
           <DialogActions sx={{ px: 3, pb: 2.5 }}>
             <Button onClick={handleCloseForgot} color="inherit">
               Cerrar
             </Button>
+
             {!recoverySent && (
               <Button
                 type="submit"

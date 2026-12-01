@@ -1,3 +1,4 @@
+
 import { useState } from 'react'
 import { useNavigate, Link as RouterLink } from 'react-router-dom'
 import {
@@ -41,6 +42,7 @@ const RegisterForm = ({ onLoginSuccess }) => {
     }
 
     setLoading(true)
+
     try {
       const response = await fetch(`${API_URL}/api/register`, {
         method: 'POST',
@@ -55,6 +57,7 @@ const RegisterForm = ({ onLoginSuccess }) => {
       })
 
       let data = {}
+
       try {
         data = await response.json()
       } catch {
@@ -62,25 +65,29 @@ const RegisterForm = ({ onLoginSuccess }) => {
       }
 
       if (!response.ok) {
-        setErrorMsg(data.detail || 'No se pudo completar el registro.')
+        setErrorMsg(data.detail || data.message || 'No se pudo completar el registro.')
         return
       }
+
+      if (!data.user) {
+        setErrorMsg('La cuenta se creó, pero el servidor no devolvió los datos del usuario.')
+        return
+      }
+
+      localStorage.setItem('user', JSON.stringify(data.user))
 
       if (data.access_token) {
         localStorage.setItem('token', data.access_token)
       }
-      if (data.user) {
-        localStorage.setItem('user', JSON.stringify(data.user))
-      }
+
+      setSuccessMsg('Cuenta creada con éxito. Entrando a tu espacio...')
 
       if (onLoginSuccess) {
         onLoginSuccess(data)
+      } else {
+        navigate(data.user.role === 'administrador' ? '/admin' : '/usuario')
       }
 
-      setSuccessMsg('Cuenta creada con éxito. Entrando a tu espacio...')
-      setTimeout(() => {
-        navigate('/usuario')
-      }, 800)
     } catch (error) {
       console.error('Error al registrarse:', error)
       setErrorMsg('No se pudo conectar con el servidor. Verifica la API o tu conexión.')
@@ -115,6 +122,7 @@ const RegisterForm = ({ onLoginSuccess }) => {
           <Typography variant="h5" fontWeight={700} color="text.primary" gutterBottom>
             Crear cuenta
           </Typography>
+
           <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
             Regístrate para empezar a gestionar tus tareas.
           </Typography>
@@ -201,6 +209,7 @@ const RegisterForm = ({ onLoginSuccess }) => {
             <Typography variant="body2" color="text.secondary">
               ¿Ya tienes cuenta?
             </Typography>
+
             <Link
               component={RouterLink}
               to="/login"
